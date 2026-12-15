@@ -8,7 +8,14 @@ import { LEGAL_LINKS, type LegalPage } from './content';
 import { Markdown } from './Markdown';
 
 /** Page légale aux couleurs de la page d'accueil : en-tête simple, texte, pied de page complet. */
-export default function LegalPageView({ page }: { page: LegalPage }) {
+export default function LegalPageView({
+  page,
+  legalNav = true,
+}: {
+  page: LegalPage;
+  /** Liens vers les autres pages légales, au-dessus du titre. */
+  legalNav?: boolean;
+}) {
   useEffect(() => {
     document.title = `${page.title} · Uptimizz`;
     document.querySelector('meta[name="description"]')?.setAttribute('content', page.description);
@@ -32,18 +39,20 @@ export default function LegalPageView({ page }: { page: LegalPage }) {
 
       <main className="flex w-full justify-center">
         <article className="flex w-full max-w-[760px] flex-col gap-5 px-4 pb-20 pt-12 tab:px-8 tab:pt-16">
-          <nav aria-label="Pages légales" className="flex flex-wrap gap-x-4 gap-y-2">
-            {LEGAL_LINKS.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                aria-current={l.href === page.path ? 'page' : undefined}
-                className={`al-p14 ${l.href === page.path ? '!text-al-blue' : 'hover:text-al-ink'}`}
-              >
-                {l.label}
-              </a>
-            ))}
-          </nav>
+          {legalNav && (
+            <nav aria-label="Pages légales" className="flex flex-wrap gap-x-4 gap-y-2">
+              {LEGAL_LINKS.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  aria-current={l.href === page.path ? 'page' : undefined}
+                  className={`al-p14 ${l.href === page.path ? '!text-al-blue' : 'hover:text-al-ink'}`}
+                >
+                  {l.label}
+                </a>
+              ))}
+            </nav>
+          )}
           <div className="flex flex-col gap-2 border-b border-al-line pb-6 pt-4">
             <h1 className="al-h2 text-balance">{page.title}</h1>
             {page.updated && <p className="al-p14">Dernière mise à jour&nbsp;: {page.updated}</p>}

@@ -357,6 +357,18 @@ RCCM : ${C.rccm} · IFU : ${C.ifu}
 `,
 };
 
+/** Page servie (en statique, avec le code 404) pour une adresse qui n'existe pas. */
+export const NOT_FOUND_PAGE: LegalPage = {
+  path: '/404',
+  title: 'Page introuvable',
+  description: "Cette page n'existe pas ou n'existe plus.",
+  body: `
+Cette page n'existe pas ou n'existe plus. Vérifie l'adresse, ou repars de la page d'accueil.
+
+[Revenir à la page d'accueil](/) · [Nous contacter](/contact)
+`,
+};
+
 export const LEGAL_PAGES: LegalPage[] = [
   mentions,
   conditions,

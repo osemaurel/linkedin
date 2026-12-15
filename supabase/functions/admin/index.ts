@@ -92,6 +92,24 @@ async function people(ids: (string | null)[]) {
   return Object.fromEntries(rows.map((r) => [r.id, { email: r.email, full_name: r.full_name }]));
 }
 
+/**
+ * Relance la mise en ligne du site (deploy hook Vercel, secret VERCEL_DEPLOY_HOOK_URL) : la
+ * page d'accueil statique, lue par les outils de vérification, reprend alors les nouveaux
+ * prix. Les visiteurs voient de toute façon les prix en direct. Sans le secret, rien n'est fait.
+ */
+async function rebuildSite(): Promise<boolean> {
+  const hook = Deno.env.get('VERCEL_DEPLOY_HOOK_URL');
+  if (!hook) return false;
+  try {
+    const res = await fetch(hook, { method: 'POST', signal: AbortSignal.timeout(5000) });
+    if (!res.ok) console.error('deploy hook Vercel', res.status);
+    return res.ok;
+  } catch (err) {
+    console.error('deploy hook Vercel', err);
+    return false;
+  }
+}
+
 const actions: Record<string, (body: Body, adminId: string) => Promise<unknown>> = {
   async overview() {
     const [overview, signups, payments, failures] = await Promise.all([
@@ -397,7 +415,7 @@ const actions: Record<string, (body: Body, adminId: string) => Promise<unknown>>
       p_pack: { id: id ?? null, name, credits, price, active: active ?? true },
     });
     if (error) throw rpcError(error);
-    return { pack: data };
+    return { pack: data, site_rebuild: await rebuildSite() };
   },
 };
 

@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import Landing from './landing/Landing';
 import { HOME_DESCRIPTION, HOME_TITLE } from './landing/meta';
 import type { PublicPack } from './landing/publicPricing';
-import { LEGAL_PAGES } from './legal/content';
+import { LEGAL_PAGES, NOT_FOUND_PAGE } from './legal/content';
 import LegalPageView from './legal/LegalPageView';
 
 export type Rendered = { path: string; title: string; description: string; html: string };
@@ -33,3 +33,16 @@ export function renderLegalPages(): Rendered[] {
     html: renderToString(<LegalPageView page={page} />),
   }));
 }
+
+/** Page « introuvable », servie en statique par Vercel avec le code 404. */
+export function renderNotFound(): Rendered {
+  return {
+    path: NOT_FOUND_PAGE.path,
+    title: `${NOT_FOUND_PAGE.title} · Uptimizz`,
+    description: NOT_FOUND_PAGE.description,
+    html: renderToString(<LegalPageView page={NOT_FOUND_PAGE} legalNav={false} />),
+  };
+}
+
+/** Adresses des pages prérendues, pour le plan du site. */
+export const PUBLIC_PATHS = ['/', ...LEGAL_PAGES.map((p) => p.path)];

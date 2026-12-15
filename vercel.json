@@ -10,8 +10,21 @@
       "destination": "/:page/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/:page(landing|connexion|inscription|demarrer|profil|audit|strategie|plan|studio|reseau|compte)",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/admin/:rest*",
+      "destination": "/spa.html"
+    },
+    {
+      "source": "/paiement/:id",
       "destination": "/spa.html"
     }
-  ]
+  ],
+  "trailingSlash": false
 }

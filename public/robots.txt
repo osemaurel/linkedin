@@ -1,0 +1,15 @@
+# Uptimizz : pages publiques ouvertes aux robots, espace connecté exclu.
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /demarrer
+Disallow: /profil
+Disallow: /audit
+Disallow: /strategie
+Disallow: /plan
+Disallow: /studio
+Disallow: /reseau
+Disallow: /compte
+Disallow: /paiement/
+
+Sitemap: https://www.uptimizz.com/sitemap.xml
