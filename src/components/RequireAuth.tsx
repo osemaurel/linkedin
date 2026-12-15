@@ -1,5 +1,6 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { LandingRoute } from '@/landing/LandingRoute';
 
 export function RequireAuth() {
   const { session, loading } = useAuth();
@@ -15,6 +16,9 @@ export function RequireAuth() {
   }
 
   if (!session) {
+    // Un visiteur qui arrive sur l'adresse principale voit la page d'accueil publique ; les
+    // autres pages de l'application demandent de se connecter.
+    if (location.pathname === '/') return <LandingRoute />;
     return <Navigate to="/connexion" replace state={{ from: location }} />;
   }
 

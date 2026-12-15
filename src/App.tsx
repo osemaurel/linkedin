@@ -5,6 +5,7 @@ import { RequireAdmin } from './components/admin/RequireAdmin';
 import { Layout } from './components/Layout';
 import { RequireAuth } from './components/RequireAuth';
 import { RequireOnboarding } from './components/RequireOnboarding';
+import { LandingRoute } from './landing/LandingRoute';
 import Connexion from './pages/Connexion';
 import Inscription from './pages/Inscription';
 import Demarrer from './pages/Demarrer';
@@ -18,9 +19,6 @@ import MonReseau from './pages/MonReseau';
 import Compte from './pages/Compte';
 import Paiement from './pages/Paiement';
 import NotFound from './pages/NotFound';
-
-// Page d'accueil publique (marque Uptimizz) : chargée à la demande.
-const Landing = lazy(() => import('./landing/Landing'));
 
 // Centre de contrôle : chargé à la demande, jamais téléchargé par un utilisateur normal.
 const AdminOverview = lazy(() => import('./pages/admin/Overview'));
@@ -49,14 +47,8 @@ function AdminPage({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <Routes>
-      <Route
-        path="landing"
-        element={
-          <Suspense fallback={null}>
-            <Landing />
-          </Suspense>
-        }
-      />
+      {/* La page d'accueil s'affiche aussi à la racine pour les visiteurs (voir RequireAuth). */}
+      <Route path="landing" element={<LandingRoute />} />
       <Route path="connexion" element={<Connexion />} />
       <Route path="inscription" element={<Inscription />} />
       <Route element={<RequireAuth />}>

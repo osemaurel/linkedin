@@ -245,8 +245,10 @@ export function countryCode(country: string | null): string | undefined {
   return COUNTRY_CODES[key];
 }
 
-const APP_URL = Deno.env.get('APP_URL') ?? 'https://linkedin-one-brown.vercel.app';
+const APP_URL = Deno.env.get('APP_URL') ?? 'https://www.uptimizz.com';
 const ALLOWED_ORIGINS = [
+  /^https:\/\/(www\.)?uptimizz\.com$/,
+  /^https:\/\/uptimizz\.vercel\.app$/,
   /^https:\/\/linkedin-one-brown\.vercel\.app$/,
   /^https:\/\/linkedin-[a-z0-9-]+-osecapoch-gmailcoms-projects\.vercel\.app$/,
   /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/,
