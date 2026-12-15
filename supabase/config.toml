@@ -14,6 +14,10 @@ verify_jwt = false
 [functions.pricing]
 verify_jwt = false
 
+# Tarifs de la page d'accueil, lisibles sans connexion (packs actifs seulement).
+[functions.public-pricing]
+verify_jwt = false
+
 [functions.create-payment]
 verify_jwt = false
 
