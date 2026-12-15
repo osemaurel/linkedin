@@ -441,22 +441,24 @@ function FaqItem({ q, a, defaultOpen }: { q: string; a: ReactNode; defaultOpen?:
           />
         </span>
       </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0 }}
-            animate={{ height: 'auto' }}
-            exit={{ height: 0 }}
-            transition={toggleSpring}
-            className="overflow-hidden"
-          >
-            <div className="h-px w-full bg-al-line" />
-            <div className="px-5 py-4">
-              <p className="al-p text-balance">{a}</p>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {/* La réponse reste dans la page une fois refermée : elle figure ainsi dans le HTML
+          prérendu, et le script de prérendu l'affiche ouverte quand JavaScript est absent. */}
+      <motion.div
+        data-faq-reponse=""
+        initial={false}
+        animate={
+          open
+            ? { height: 'auto', visibility: 'visible' }
+            : { height: 0, transitionEnd: { visibility: 'hidden' } }
+        }
+        transition={toggleSpring}
+        className="overflow-hidden"
+      >
+        <div className="h-px w-full bg-al-line" />
+        <div className="px-5 py-4">
+          <p className="al-p text-balance">{a}</p>
+        </div>
+      </motion.div>
     </div>
   );
 }
