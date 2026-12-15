@@ -6,8 +6,9 @@ import { Hero } from './sections/Hero';
 import { Benefits, Features, HowItWorks } from './sections/Features';
 import { Africa, Audiences } from './sections/Social';
 import { Comparison, Faq, Pricing } from './sections/Plans';
-import { FinalCall, Tips } from './sections/Stories';
+import { FinalCall } from './sections/Stories';
 import './landing.css';
+import { HOME_TITLE } from './meta';
 
 /**
  * Page d'accueil d'Uptimizz. Mise en page, police, couleurs et animations reprises du
@@ -16,7 +17,7 @@ import './landing.css';
 export default function Landing() {
   useEffect(() => {
     const previousTitle = document.title;
-    document.title = 'Uptimizz · Transforme ton profil LinkedIn en opportunités';
+    document.title = HOME_TITLE;
     const body = document.body.style;
     const previousBg = body.backgroundColor;
     body.backgroundColor = '#fcfcfc';
@@ -51,7 +52,6 @@ export default function Landing() {
         <Pricing />
         <Comparison />
         <Faq />
-        <Tips />
         <FinalCall />
       </main>
       <Footer />

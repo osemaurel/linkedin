@@ -17,7 +17,10 @@ import { Ticker } from '../components/Ticker';
 
 /** Suit une requête média (ex. « téléphone ») pour les rares choix faits en JavaScript. */
 function useMedia(query: string) {
-  const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
+  // Au prérendu (pas de fenêtre), on part de la mise en page ordinateur.
+  const [matches, setMatches] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(query).matches,
+  );
   useEffect(() => {
     const mq = window.matchMedia(query);
     const update = () => setMatches(mq.matches);

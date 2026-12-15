@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { COMPANY } from '@/legal/company';
 import { AnimatePresence, motion } from 'motion/react';
 import { svg } from '../assets';
 import { SIGNUP_HREF } from '../components/links';
@@ -96,6 +97,9 @@ function toPlans(packs: PublicPack[]): Plan[] {
   });
 }
 
+const noteLink =
+  'text-al-ink underline decoration-al-line underline-offset-2 hover:decoration-al-ink';
+
 /** Parité fixe du franc CFA : 1 € = 655,957 F CFA. */
 const XOF_PER_EUR = 655.957;
 // Espace insécable pleine largeur : l'espace fine d'Intl disparaît presque à cette taille.
@@ -188,6 +192,7 @@ function CurrencyToggle({ inEuro, onChange }: { inEuro: boolean; onChange: (v: b
           >
             <motion.span
               aria-hidden="true"
+              data-reste-masque=""
               className="absolute inset-0 bg-al-blue"
               initial={false}
               animate={{ opacity: inEuro ? 1 : 0 }}
@@ -289,6 +294,18 @@ export function Pricing() {
             </div>
           ))}
         </div>
+        <p className="al-p14 max-w-[640px] text-balance text-center">
+          Prix en francs CFA, toutes taxes comprises. Paiement par mobile money. Les crédits sont
+          valables sans limite de durée. Un crédit n’est débité que si l’action aboutit. Voir nos{' '}
+          <a href="/conditions" className={noteLink}>
+            conditions générales
+          </a>{' '}
+          et notre{' '}
+          <a href="/remboursement" className={noteLink}>
+            politique de remboursement
+          </a>
+          .
+        </p>
       </Reveal>
     </Section>
   );
@@ -350,7 +367,7 @@ export function Comparison() {
   );
 }
 
-const FAQS = [
+const FAQS: { q: string; a: ReactNode }[] = [
   {
     q: 'Faut-il donner mon mot de passe LinkedIn ?',
     a: 'Non, jamais. Tu importes le PDF de ton profil, que LinkedIn génère en un clic, ou tu colles tes sections. L’outil ne se connecte pas à ton compte.',
@@ -361,7 +378,17 @@ const FAQS = [
   },
   {
     q: 'Comment se passe le paiement ?',
-    a: 'Par mobile money, sur la page sécurisée de notre partenaire de paiement. Pas besoin de carte bancaire, et rien n’est prélevé automatiquement.',
+    a: (
+      <>
+        Le paiement se fait par mobile money, en francs CFA. Tes crédits sont ajoutés à ton compte
+        dès la confirmation du paiement. Nous ne voyons jamais ton code PIN&nbsp;: la transaction
+        est traitée par notre prestataire de paiement. Si quelque chose ne va pas, écris-nous à{' '}
+        <a href={`mailto:${COMPANY.email}`} className={noteLink}>
+          {COMPANY.email}
+        </a>
+        .
+      </>
+    ),
   },
   {
     q: 'Je n’ai pas encore de profil LinkedIn. Ça marche quand même ?',
@@ -371,10 +398,24 @@ const FAQS = [
     q: 'L’outil publie-t-il à ma place ?',
     a: 'Non, tu gardes la main. Tu copies tes textes, tes posts et tes messages, puis tu les publies toi-même sur LinkedIn.',
   },
+  {
+    q: 'Qui édite Uptimizz ?',
+    a: (
+      <>
+        Uptimizz est édité et exploité par {COMPANY.name}, entreprise individuelle immatriculée au
+        RCCM de Cotonou, République du Bénin ({COMPANY.rccm}). Nos coordonnées complètes figurent
+        sur la page{' '}
+        <a href="/mentions-legales" className={noteLink}>
+          mentions légales
+        </a>
+        .
+      </>
+    ),
+  },
 ];
 
 /** Question dépliable : le « + » tourne en « – », la réponse s'ouvre en hauteur. */
-function FaqItem({ q, a, defaultOpen }: { q: string; a: string; defaultOpen?: boolean }) {
+function FaqItem({ q, a, defaultOpen }: { q: string; a: ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(Boolean(defaultOpen));
   return (
     <div className="w-full overflow-hidden rounded-2xl bg-white shadow-[0_1px_20px_rgba(0,0,0,0.03)]">

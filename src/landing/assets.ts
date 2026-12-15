@@ -2,10 +2,6 @@
 // (components/Illustrations.tsx) ; ne restent ici que les images et les icônes.
 
 import heroDashboard from './assets/img/hero-dashboard.webp';
-import blogStreamlining from './assets/img/blog-streamlining.webp';
-import blogGrowing from './assets/img/blog-growing.webp';
-import blogWorkflows from './assets/img/blog-workflows.webp';
-import blogManualWork from './assets/img/blog-manual-work.webp';
 import newsletterRibbon from './assets/img/newsletter-ribbon.webp';
 import newsletterEnvelope from './assets/img/newsletter-envelope.webp';
 
@@ -24,10 +20,6 @@ import benefitSimple from './assets/svg/benefit-simple.svg?raw';
 
 export const img = {
   heroDashboard,
-  blogMeeting: blogStreamlining,
-  blogLaptop: blogGrowing,
-  blogDesk: blogWorkflows,
-  blogNight: blogManualWork,
   newsletterRibbon,
   newsletterEnvelope,
 };
