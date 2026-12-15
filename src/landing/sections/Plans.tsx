@@ -3,34 +3,27 @@ import { AnimatePresence, motion } from 'motion/react';
 import { svg } from '../assets';
 import { SIGNUP_HREF } from '../components/links';
 import { Button, InlineSvg, Reveal, Section, SectionHeading } from '../components/primitives';
+import { usePublicPacks, type PublicPack } from '../publicPricing';
 
 const toggleSpring = { type: 'spring', stiffness: 500, damping: 60, mass: 1 } as const;
 
 /**
- * Packs de crédits, aux prix enregistrés au centre de contrôle au moment de l'écriture.
- * Les prix sont recopiés ici : la page d'accueil est publique et ne les lit pas encore en base.
+ * Textes de présentation de chaque pack. Le nom, les crédits et le prix viennent de la base
+ * (centre de contrôle) : un changement fait dans l'administration s'affiche ici tout seul.
  */
-const PLANS = [
-  {
-    name: 'Découverte',
-    credits: 10,
-    price: 1000,
+const PACK_COPY: Record<string, { text: string; points: string[]; popular?: boolean }> = {
+  decouverte: {
     text: 'Pour lancer ton premier audit.',
     points: [
-      '10 crédits',
       'Ton audit et tes réécritures',
       'Toutes les fonctionnalités',
       'Paiement mobile money',
       'Sans abonnement',
     ],
   },
-  {
-    name: 'Essentiel',
-    credits: 30,
-    price: 2500,
+  essentiel: {
     text: 'Pour optimiser ton profil et publier.',
     points: [
-      '30 crédits',
       'Audit, stratégie et plan éditorial',
       'Des posts rédigés dans ta voix',
       'Paiement mobile money',
@@ -38,30 +31,85 @@ const PLANS = [
     ],
     popular: true,
   },
-  {
-    name: 'Pro',
-    credits: 80,
-    price: 6000,
+  pro: {
     text: 'Pour aller jusqu’à la prospection.',
     points: [
-      '80 crédits, le meilleur prix',
       'Tout le parcours, plusieurs fois',
       'Images et carrousels pour tes posts',
       'Messages d’approche personnalisés',
       'Sans abonnement',
     ],
   },
-];
+};
+
+/** Texte d'un pack ajouté plus tard au centre de contrôle, sans présentation dédiée. */
+const DEFAULT_COPY = {
+  text: 'Des crédits à utiliser quand tu veux.',
+  points: ['Toutes les fonctionnalités', 'Paiement mobile money', 'Sans abonnement'],
+};
+
+type Plan = {
+  id: string;
+  name: string;
+  credits: number | null;
+  price: number | null;
+  currency: string;
+  text: string;
+  points: string[];
+  popular: boolean;
+};
+
+/** Cartes affichées pendant le chargement : la mise en page est prête, les prix arrivent. */
+const PLACEHOLDER_PLANS: Plan[] = [
+  ['decouverte', 'Découverte'],
+  ['essentiel', 'Essentiel'],
+  ['pro', 'Pro'],
+].map(([id, name]) => ({
+  id,
+  name,
+  credits: null,
+  price: null,
+  currency: 'XOF',
+  text: PACK_COPY[id].text,
+  points: PACK_COPY[id].points,
+  popular: Boolean(PACK_COPY[id].popular),
+}));
+
+function toPlans(packs: PublicPack[]): Plan[] {
+  // Le pack au meilleur prix par crédit est signalé, s'il se distingue des autres.
+  const perCredit = packs.map((p) => p.price / Math.max(p.credits, 1));
+  const best = Math.min(...perCredit);
+  const bestIsUnique = packs.length > 1 && perCredit.filter((v) => v === best).length === 1;
+  return packs.map((p, i) => {
+    const copy = PACK_COPY[p.id] ?? DEFAULT_COPY;
+    const creditsLine = `${p.credits} crédits${bestIsUnique && perCredit[i] === best ? ', le meilleur prix' : ''}`;
+    return {
+      id: p.id,
+      name: p.name,
+      credits: p.credits,
+      price: p.price,
+      currency: p.currency,
+      text: copy.text,
+      points: [creditsLine, ...copy.points],
+      popular: Boolean(PACK_COPY[p.id]?.popular),
+    };
+  });
+}
 
 /** Parité fixe du franc CFA : 1 € = 655,957 F CFA. */
 const XOF_PER_EUR = 655.957;
 // Espace insécable pleine largeur : l'espace fine d'Intl disparaît presque à cette taille.
 const fcfa = new Intl.NumberFormat('fr-FR');
 const euro = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' });
-const formatPrice = (xof: number, inEuro: boolean) =>
-  inEuro
-    ? euro.format(xof / XOF_PER_EUR)
-    : `${fcfa.format(xof).replace(/\u202f/g, '\u00a0')}\u00a0F`;
+function formatPrice(price: number | null, currency: string, inEuro: boolean) {
+  if (price === null) return '—';
+  if (currency !== 'XOF') {
+    return new Intl.NumberFormat('fr-FR', { style: 'currency', currency }).format(price);
+  }
+  return inEuro
+    ? euro.format(price / XOF_PER_EUR)
+    : `${fcfa.format(price).replace(/\u202f/g, '\u00a0')}\u00a0F`;
+}
 
 /** Interrupteur F CFA / euros : la pastille bleue glisse sous l'option choisie. */
 function CurrencyToggle({ inEuro, onChange }: { inEuro: boolean; onChange: (v: boolean) => void }) {
@@ -180,15 +228,17 @@ function Price({ value }: { value: string }) {
   );
 }
 
-function PlanCard({ plan, inEuro }: { plan: (typeof PLANS)[number]; inEuro: boolean }) {
+function PlanCard({ plan, inEuro }: { plan: Plan; inEuro: boolean }) {
   const body = (
     <div className={`flex w-full flex-col bg-white ${plan.popular ? 'rounded-[18px]' : ''}`}>
       <div className="flex w-full flex-col gap-6 p-5">
         <p className="al-p14 !text-al-ink">Pack {plan.name}</p>
         <div className="flex w-full flex-col gap-2.5">
           <div className="flex items-center gap-1">
-            <Price value={formatPrice(plan.price, inEuro)} />
-            <span className="al-p14 whitespace-nowrap">/ {plan.credits} crédits</span>
+            <Price value={formatPrice(plan.price, plan.currency, inEuro)} />
+            {plan.credits !== null && (
+              <span className="al-p14 whitespace-nowrap">/ {plan.credits} crédits</span>
+            )}
           </div>
           <p className="al-p">{plan.text}</p>
         </div>
@@ -221,6 +271,8 @@ function PlanCard({ plan, inEuro }: { plan: (typeof PLANS)[number]; inEuro: bool
 
 export function Pricing() {
   const [inEuro, setInEuro] = useState(false);
+  const { data: packs } = usePublicPacks();
+  const plans = packs?.length ? toPlans(packs) : PLACEHOLDER_PLANS;
   return (
     <Section id="pricing" containerClassName="gap-10 tab:gap-12 desk:gap-14">
       <SectionHeading
@@ -231,8 +283,8 @@ export function Pricing() {
       <Reveal y={60} delay={0.4} amount={0} className="flex w-full flex-col items-center gap-10">
         <CurrencyToggle inEuro={inEuro} onChange={setInEuro} />
         <div className="flex w-full flex-col items-stretch gap-5 desk:flex-row desk:items-end">
-          {PLANS.map((p) => (
-            <div key={p.name} className="desk:flex-1">
+          {plans.map((p) => (
+            <div key={p.id} className="desk:flex-1">
               <PlanCard plan={p} inEuro={inEuro} />
             </div>
           ))}
