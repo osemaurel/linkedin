@@ -6,8 +6,8 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/(mentions-legales|conditions|remboursement|confidentialite|contact)/?",
-      "destination": "/$1/index.html"
+      "source": "/:page(mentions-legales|conditions|remboursement|confidentialite|contact)",
+      "destination": "/:page/index.html"
     },
     {
       "source": "/(.*)",
