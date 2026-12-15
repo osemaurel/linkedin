@@ -15,13 +15,17 @@ const NAV_LINKS = [
 
 const navSpring = { type: 'spring', stiffness: 500, damping: 60, mass: 1 } as const;
 
-export function Logo({ className = '' }: { className?: string }) {
+export function Logo({
+  className = '',
+  href = '#top',
+  label = 'Uptimizz, retour en haut de page',
+}: {
+  className?: string;
+  href?: string;
+  label?: string;
+}) {
   return (
-    <a
-      href="#top"
-      aria-label="Uptimizz, retour en haut de page"
-      className={`flex items-center gap-1.5 ${className}`}
-    >
+    <a href={href} aria-label={label} className={`flex items-center gap-1.5 ${className}`}>
       <InlineSvg svg={svg.logo} className="h-[30px] w-[30px]" />
       <span className="al-h4 text-al-ink">Uptimizz</span>
     </a>

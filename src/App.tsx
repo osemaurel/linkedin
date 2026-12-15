@@ -6,6 +6,8 @@ import { Layout } from './components/Layout';
 import { RequireAuth } from './components/RequireAuth';
 import { RequireOnboarding } from './components/RequireOnboarding';
 import { LandingRoute } from './landing/LandingRoute';
+import { LEGAL_PAGES } from './legal/content';
+import { LegalRoute } from './legal/LegalRoute';
 import Connexion from './pages/Connexion';
 import Inscription from './pages/Inscription';
 import Demarrer from './pages/Demarrer';
@@ -49,6 +51,10 @@ export default function App() {
     <Routes>
       {/* La page d'accueil s'affiche aussi à la racine pour les visiteurs (voir RequireAuth). */}
       <Route path="landing" element={<LandingRoute />} />
+      {/* Pages légales : publiques, prérendues en HTML statique au build. */}
+      {LEGAL_PAGES.map((page) => (
+        <Route key={page.path} path={page.path} element={<LegalRoute page={page} />} />
+      ))}
       <Route path="connexion" element={<Connexion />} />
       <Route path="inscription" element={<Inscription />} />
       <Route element={<RequireAuth />}>

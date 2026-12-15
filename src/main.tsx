@@ -5,6 +5,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
 import { AuthProvider } from './components/AuthProvider';
 import './index.css';
+import { capturePrerendered } from './prerendered';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -15,7 +16,10 @@ const queryClient = new QueryClient({
   },
 });
 
-createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root')!;
+capturePrerendered(rootElement);
+
+createRoot(rootElement).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
       <AuthProvider>

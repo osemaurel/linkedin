@@ -123,6 +123,17 @@ export default function Inscription() {
         <SubmitButton pending={pending}>
           {pending ? 'Création du compte…' : 'Créer mon compte'}
         </SubmitButton>
+        <p className="text-center text-xs text-slate-500">
+          En créant un compte, tu acceptes les{' '}
+          <a href="/conditions" className="font-medium text-brand-700 hover:underline">
+            conditions générales
+          </a>{' '}
+          et la{' '}
+          <a href="/confidentialite" className="font-medium text-brand-700 hover:underline">
+            politique de confidentialité
+          </a>
+          .
+        </p>
       </form>
     </AuthLayout>
   );

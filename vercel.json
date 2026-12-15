@@ -4,5 +4,14 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+  "rewrites": [
+    {
+      "source": "/:page(mentions-legales|conditions|remboursement|confidentialite|contact)",
+      "destination": "/:page/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/spa.html"
+    }
+  ]
 }
